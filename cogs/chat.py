@@ -289,10 +289,11 @@ class Chat(commands.Cog):
         ]
 
     async def execute_google_search(self, query: str):
-        url = "https://www.googleapis.com/customsearch/v1"
+        raw_base = (os.getenv("GOOGLE_CSE_BASE_URL") or "https://www.googleapis.com/customsearch/v1").strip()
+        url = raw_base if raw_base.startswith("https://") else "https://www.googleapis.com/customsearch/v1"
         params = {"key": self.google_api_key, "cx": self.google_cse_id, "q": query, "num": 5}
         try:
-            async with self.session.get(url, params=params) as response:
+            async with self.session.get(url, params=params, allow_redirects=False) as response:
                 if response.status == 200:
                     data = await response.json()
                     items = data.get("items", [])
